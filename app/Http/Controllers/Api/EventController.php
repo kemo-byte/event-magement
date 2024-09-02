@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Resources\EventResource;
+use App\Http\Resources\UserResource;
 use App\Models\Event;
 use Illuminate\Http\Request;
 
@@ -13,7 +15,7 @@ class EventController extends Controller
      */
     public function index()
     {
-        return Event::all();
+        return EventResource::collection(Event::with(['user','attendees'])->get());
     }
 
     /**
@@ -41,7 +43,8 @@ class EventController extends Controller
      */
     public function show(Event $event)
     {
-        return $event;
+        $event->load('user', 'attendees');
+        return new EventResource($event);
     }
 
     /**
@@ -54,11 +57,11 @@ class EventController extends Controller
                 'name' => 'sometimes|string|max:255',
                 'description' => 'nullable|string',
                 'start_time' => 'sometimes|date',
-                'end_time' => 'sometimes|date|after:start_time'
+                'end_time' => 'sometimes|date|after:start_time',
             ])
         );
 
-        return $event;
+        return new EventResource($event);
 
     }
 
@@ -69,8 +72,6 @@ class EventController extends Controller
     {
         $event->delete();
 
-        return response()->JSON([
-            'message' => 'Event Deleted Successfully !'
-        ]);
+        return response(status: 204);
     }
 }
