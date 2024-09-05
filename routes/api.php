@@ -23,6 +23,6 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
 
 Route::post('/login', [AuthController::class,'login']);
 
-Route::apiResource('events', EventController::class);
+Route::apiResource('events', EventController::class)->middleware('auth:sanctum');
 Route::apiResource('events.attendees', AttendeeController::class)
     ->scoped()->except('update');
