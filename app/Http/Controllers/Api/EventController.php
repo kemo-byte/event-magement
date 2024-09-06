@@ -8,6 +8,7 @@ use App\Http\Resources\UserResource;
 use App\Http\Traits\CanLoadRelationships;
 use App\Models\Event;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
 class EventController extends Controller
 {
@@ -65,6 +66,13 @@ class EventController extends Controller
      */
     public function update(Request $request, Event $event)
     {
+        // if(Gate::denies('update-event', $event)){
+        // // if(!Gate::allows('update-event', $event)){
+        //     abort(403,'You are not authorized to update this event.');
+        // }
+
+        $this->authorize('update-event',$event);
+        
         $event->update(
             $request->validate([
                 'name' => 'sometimes|string|max:255',
